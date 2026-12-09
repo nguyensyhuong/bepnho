@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thách đấu Bếp Nhỏ</title>
+  <meta property="og:title" content="Bạn giải được mâm này không? · Bếp Nhỏ">
+  <meta property="og:description" content="Sắp mâm cơm Việt theo gợi ý. Bạn bè đang thách bạn đấy!">
+  <meta property="og:image" content="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FFF4E0; --tile: #FBE6C6; --ink: #5A341E; --orange: #F2793D;
+      --orange-dark: #B85A2C; --green: #6FB24E; --green-dark: #4E8236; --card: #FFF8EA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh; font-family: "Mitr", system-ui, sans-serif; color: var(--ink);
+      background-color: var(--cream);
+      background-image: linear-gradient(45deg, var(--tile) 25%, transparent 25%, transparent 75%, var(--tile) 75%),
+                        linear-gradient(45deg, var(--tile) 25%, transparent 25%, transparent 75%, var(--tile) 75%);
+      background-size: 90px 90px; background-position: 0 0, 45px 45px;
+      display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    }
+    main {
+      width: 100%; max-width: 420px; background: var(--card); border: 4px solid var(--ink);
+      border-radius: 32px; padding: 28px 22px 26px; text-align: center; box-shadow: 0 8px 0 rgba(90, 52, 30, .25);
+    }
+    img.logo { width: 132px; height: 132px; animation: bob 2.4s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-6px) scale(1.02); } }
+    h1 { font-size: 30px; font-weight: 600; margin: 6px 0 2px; }
+    p { margin: 6px 0; font-weight: 500; line-height: 1.45; }
+    .code {
+      display: inline-block; margin: 14px 0 18px; padding: 10px 26px; border-radius: 999px;
+      background: var(--orange); color: #fff; font-size: 30px; font-weight: 600; border: 4px solid var(--ink);
+      letter-spacing: 1px;
+    }
+    .btn {
+      display: block; width: 100%; margin: 12px 0 0; padding: 16px; border-radius: 22px; border: 4px solid var(--ink);
+      font: 600 22px "Mitr", sans-serif; color: #fff; text-decoration: none; cursor: pointer;
+      box-shadow: 0 6px 0 var(--shade); transition: transform .08s, box-shadow .08s;
+    }
+    .btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--shade); }
+    .open { background: var(--green); --shade: var(--green-dark); }
+    .get { background: var(--orange); --shade: var(--orange-dark); }
+    .hint { font-size: 15px; opacity: .8; margin-top: 16px; }
+    .bad { color: #C2453A; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="logo.png" alt="Bếp Nhỏ">
+    <h1>Bạn được thách đấu!</h1>
+    <p>Bạn bè vừa dọn xong một mâm cơm trong <b>Bếp Nhỏ</b>.<br>Thử xem bạn có giải nhanh hơn không?</p>
+    <div class="code" id="code">BN-?</div>
+    <a class="btn open" id="open" href="#">Mở trong game</a>
+    <a class="btn get" id="get" href="#">Tải game</a>
+    <p class="hint" id="hint">Đã có game? Bấm “Mở trong game”.<br>Chưa có? Tải về rồi vào <b>Thách đấu</b> và nhập mã ở trên.</p>
+  </main>
+  <script>
+    // Challenge page: reads ?m=237 (map level) or ?m=20261209 (daily mâm), shows the code,
+    // and offers to open the game ("bepnho://c/237") or download it. Links in Zalo/Messenger
+    // open in their in-app browser, which rarely jumps to apps by itself, hence the button.
+    (function () {
+      var PACKAGE = "vn.bepnho.sapmam";
+      var PLAY_STORE = "https://play.google.com/store/apps/details?id=" + PACKAGE;
+      var APP_STORE = ""; // fill in once the iOS app is live
+
+      var raw = new URLSearchParams(location.search).get("m") || "";
+      var number = raw.toUpperCase().replace(/^BN-?/, "").replace(/\D/g, "");
+      var codeEl = document.getElementById("code");
+      var open = document.getElementById("open");
+      var get = document.getElementById("get");
+      var ua = navigator.userAgent || "";
+      var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+      var store = ios && APP_STORE ? APP_STORE : PLAY_STORE;
+      get.href = store;
+
+      if (!number) {
+        codeEl.textContent = "Mã không hợp lệ";
+        codeEl.classList.add("bad");
+        open.style.display = "none";
+        return;
+      }
+      codeEl.textContent = "BN-" + number;
+      var appLink = "bepnho://c/" + number;
+      // Android: an intent link opens the app if installed, otherwise falls back to the store.
+      open.href = android
+        ? "intent://c/" + number + "#Intent;scheme=bepnho;package=" + PACKAGE + ";S.browser_fallback_url=" + encodeURIComponent(store) + ";end"
+        : appLink;
+      if (!android && !ios) open.title = "Mở trên điện thoại đã cài Bếp Nhỏ";
+    })();
+  </script>
+</body>
+</html>
