@@ -22,14 +22,18 @@
     #frame { position: absolute; inset: 0; margin: auto; height: 100%; width: 100%; }
     @media (min-aspect-ratio: 3/4) { #frame { width: calc(100vh * 9 / 19.5); box-shadow: 0 0 40px rgba(107, 62, 30, .18); } }
     canvas { width: 100%; height: 100%; display: block; background: #FFF4E0; }
-    #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    #loading, #closed { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
       justify-content: center; gap: 18px; text-align: center; padding: 24px; }
-    #loading img { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 6px 18px rgba(107, 62, 30, .2); }
-    #loading h1 { margin: 0; font-size: 22px; }
+    #loading img, #closed img { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 6px 18px rgba(107, 62, 30, .2); }
+    #loading h1, #closed h1 { margin: 0; font-size: 22px; }
     #bar { width: 200px; height: 10px; border-radius: 5px; background: #F3DDBA; overflow: hidden; }
     #fill { height: 100%; width: 0; background: #E2703A; transition: width .2s; }
-    #loading p { margin: 0; font-size: 14px; opacity: .8; line-height: 1.5; }
+    #loading p, #closed p { margin: 0; font-size: 14px; opacity: .8; line-height: 1.5; }
     #loading a { color: #E2703A; }
+    #closed { display: none; }
+    #closed .store { display: block; width: 240px; padding: 14px 0; border-radius: 14px; background: #6FB04B;
+      color: #fff; font-size: 18px; font-weight: 700; text-decoration: none; }
+    #closed .store.alt { background: #E2703A; }
   </style>
 </head>
 <body>
@@ -42,6 +46,14 @@
       <p id="status">Đang dọn mâm…</p>
       <p>Bản chơi thử trên web. Có app Android trên
         <a href="https://play.google.com/store/apps/details?id=vn.bepnho.sapmam">Google Play</a>.</p>
+    </div>
+    <div id="closed" class="screen">
+      <img src="icon.png" alt="">
+      <h1>Bếp Nhỏ đã có app rồi!</h1>
+      <p>Bản chơi thử trên web đã đóng. Cài app để chơi tiếp, thêm thách đấu và xếp hạng cùng bạn bè.</p>
+      <a id="ios" class="store" href="https://apps.apple.com/app/id6849496738">Tải trên App Store</a>
+      <a id="android" class="store alt" href="https://play.google.com/store/apps/details?id=vn.bepnho.sapmam">Tải trên Google Play</a>
+      <p>Lưu ý: tiến trình trên web không chuyển sang app.</p>
     </div>
   </div>
   <script>
@@ -59,6 +71,22 @@
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       showBanner: function (msg, type) { if (type === "error") document.getElementById("status").textContent = msg; },
     };
+    // ../choi-config.json lives outside this folder so updating the game never resets it.
+    // {"closed": true} sends players to the stores; if the file cannot be read, the game still loads.
+    fetch("../choi-config.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (cfg) { cfg.closed ? showStores() : startGame(); });
+
+    function showStores() {
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("closed").style.display = "flex";
+      var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (ios) document.getElementById("android").style.display = "none";
+      else if (/Android/i.test(ua)) document.getElementById("ios").style.display = "none";
+    }
+
+    function startGame() {
     var script = document.createElement("script");
     script.src = "Build/web.loader.js";
     script.onload = function () {
@@ -72,6 +100,7 @@
       });
     };
     document.body.appendChild(script);
+    }
   </script>
 </body>
 </html>
