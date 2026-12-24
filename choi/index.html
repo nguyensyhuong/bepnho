@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Bếp Nhỏ – Sắp Mâm – Chơi thử trên web</title>
+  <meta name="description" content="Đố vui sắp mâm cơm Việt: đọc gợi ý, xếp món đúng chỗ cho cả nhà. Chơi thử ngay trên trình duyệt.">
+  <meta name="theme-color" content="#FFF4E0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bếp Nhỏ">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <meta property="og:title" content="Bếp Nhỏ – Sắp Mâm: chơi thử trên web">
+  <meta property="og:description" content="Đọc gợi ý, xếp món đúng chỗ cho cả nhà. Bạn sắp mâm có chuẩn không?">
+  <meta property="og:image" content="https://nguyensyhuong.github.io/bepnho/choi/icon.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #FFF4E0; overflow: hidden; touch-action: none;
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: #6B3E1E; }
+    /* Portrait game: full screen on phones, a phone-shaped frame on wide screens. */
+    #frame { position: absolute; inset: 0; margin: auto; height: 100%; width: 100%; }
+    @media (min-aspect-ratio: 3/4) { #frame { width: calc(100vh * 9 / 19.5); box-shadow: 0 0 40px rgba(107, 62, 30, .18); } }
+    canvas { width: 100%; height: 100%; display: block; background: #FFF4E0; }
+    #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 18px; text-align: center; padding: 24px; }
+    #loading img { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 6px 18px rgba(107, 62, 30, .2); }
+    #loading h1 { margin: 0; font-size: 22px; }
+    #bar { width: 200px; height: 10px; border-radius: 5px; background: #F3DDBA; overflow: hidden; }
+    #fill { height: 100%; width: 0; background: #E2703A; transition: width .2s; }
+    #loading p { margin: 0; font-size: 14px; opacity: .8; line-height: 1.5; }
+    #loading a { color: #E2703A; }
+  </style>
+</head>
+<body>
+  <div id="frame">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <img src="icon.png" alt="">
+      <h1>Bếp Nhỏ – Sắp Mâm</h1>
+      <div id="bar"><div id="fill"></div></div>
+      <p id="status">Đang dọn mâm…</p>
+      <p>Bản chơi thử trên web. Có app Android trên
+        <a href="https://play.google.com/store/apps/details?id=vn.bepnho.sapmam">Google Play</a>.</p>
+    </div>
+  </div>
+  <script>
+    var canvas = document.getElementById("unity-canvas");
+    var config = {
+      dataUrl: "Build/web.data.unityweb",
+      frameworkUrl: "Build/web.framework.js.unityweb",
+      codeUrl: "Build/web.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      autoSyncPersistentDataPath: true, // progress is written to the browser storage as it changes
+      companyName: "Bep Nho",
+      productName: "Bếp Nhỏ – Sắp Mâm",
+      productVersion: "1.0.5",
+      // Sharp enough on phones without rendering at 3x, which is slow in Safari.
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      showBanner: function (msg, type) { if (type === "error") document.getElementById("status").textContent = msg; },
+    };
+    var script = document.createElement("script");
+    script.src = "Build/web.loader.js";
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        document.getElementById("fill").style.width = (100 * progress) + "%";
+      }).then(function () {
+        document.getElementById("loading").style.display = "none";
+      }).catch(function () {
+        document.getElementById("status").textContent =
+          "Trình duyệt này chưa chạy được game. Bạn thử mở bằng Safari hoặc Chrome bản mới nhé.";
+      });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
